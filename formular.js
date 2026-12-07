@@ -3,6 +3,8 @@
  * Passt zum Markup in /workspace/mk/seo-pages/factoring-kosten/index.html:
  *   form.fwx-lead-form#factoring-check-form
  *   Felder: name, kontakt, branche, forderungshoehe, betriebsgroesse, anliegen, datenschutz
+ *   Zusatzfelder umsatz, bilanzsumme, anzahl_gf und vorschaeden schreibt der Worker
+ *   nicht mit. Sie werden an anliegen angehängt (Obergrenze 200 Zeichen, wie im Worker).
  *   Status: p.fwx-form-status[data-form-status]
  *
  * Nutzung:
@@ -53,6 +55,36 @@
     form.appendChild(hidden);
   }
 
+  function feldText(el) {
+    if (!el) return "";
+    if (el.tagName === "SELECT") {
+      var opt = el.options && el.options[el.selectedIndex];
+      return el.value && opt ? String(opt.text || "") : "";
+    }
+    return String(el.value || "");
+  }
+
+  function anliegenMitZusatz(form) {
+    var basis = feldText(form.elements.anliegen).replace(/\s+/g, " ").trim();
+    var paare = [
+      ["Umsatz", "umsatz"],
+      ["Bilanzsumme", "bilanzsumme"],
+      ["Geschäftsführer", "anzahl_gf"],
+      ["Vorschäden", "vorschaeden"]
+    ];
+    var teile = [];
+    if (basis) teile.push(basis);
+    paare.forEach(function (paar) {
+      var el = form.elements[paar[1]];
+      if (!el) return;
+      var roh = feldText(el).replace(/\s+/g, " ").trim();
+      if (roh) teile.push(paar[0] + ": " + roh);
+    });
+    var text = teile.join("; ").replace(/[<>{}[\]\\]/g, "").replace(/https?:/gi, "");
+    if (text.length > 200) text = text.slice(0, 200).trim();
+    return text;
+  }
+
   function endpunkt(form, optionen) {
     var ausOption = optionen && optionen.endpoint;
     var ausAttribut = form.getAttribute("data-backend");
@@ -90,7 +122,7 @@
         branche: (form.elements.branche && form.elements.branche.value) || "",
         forderungshoehe: (form.elements.forderungshoehe && form.elements.forderungshoehe.value) || "",
         betriebsgroesse: (form.elements.betriebsgroesse && form.elements.betriebsgroesse.value) || "",
-        anliegen: (form.elements.anliegen && form.elements.anliegen.value) || "",
+        anliegen: anliegenMitZusatz(form),
         datenschutz: !!(form.elements.datenschutz && form.elements.datenschutz.checked),
         seite: (form.elements.seite && form.elements.seite.value) || "",
         website: (form.elements.website && form.elements.website.value) || "",
