@@ -78,6 +78,29 @@
         height: 100%;
         object-fit: cover;
       }
+      .cta-wrap {
+        margin: 0 auto 20px;
+      }
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 22px;
+        border-radius: 999px;
+        background: #1b4332;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        transition: background 0.18s ease, transform 0.15s ease;
+      }
+      .cta-btn:hover {
+        background: #143326;
+      }
+      .cta-btn:active {
+        transform: scale(0.98);
+      }
       .signoff {
         font-size: 15px;
         color: #1d1d1f;
@@ -112,11 +135,14 @@
         <h1>Frohe Weihnachten &amp; alles Gute für 2027</h1>
         <p class="sub">Danke für das Vertrauen in diesem Jahr.</p>
         <div class="video-wrap">
-          <video controls playsinline preload="metadata" poster="weihnachtsgruss-2026-thumb.jpg">
+          <video id="greeting-video" controls playsinline preload="metadata" poster="weihnachtsgruss-2026-thumb.jpg">
             <source src="weihnachtsgruss-2026.mp4" type="video/mp4" />
             Ihr Browser unterstützt die Videowiedergabe nicht.
             <a href="weihnachtsgruss-2026.mp4">Video direkt herunterladen</a>
           </video>
+        </div>
+        <div class="cta-wrap">
+          <a id="booking-cta" class="cta-btn" href="https://termin.eliasgassmann.de" target="_blank" rel="noopener">Termin für 2027 vereinbaren</a>
         </div>
         <p class="signoff">Herzliche Grüße<br /><strong>Elias Gassmann</strong></p>
       </article>
@@ -126,5 +152,35 @@
         <a href="https://eliasgassmann.de/datenschutz.html">Datenschutz</a>
       </footer>
     </main>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var token = params.get("k");
+        if (!token || !/^[a-zA-Z0-9_-]{1,32}$/.test(token)) return;
+        var endpoint = "https://weihnachten-2026-track.elias-gassmann.workers.dev/t";
+        var sent = {};
+        function track(ev) {
+          if (sent[ev]) return;
+          sent[ev] = true;
+          var url = endpoint + "?k=" + encodeURIComponent(token) + "&e=" + encodeURIComponent(ev);
+          try {
+            if (navigator.sendBeacon && navigator.sendBeacon(url)) return;
+          } catch (e) {}
+          try {
+            fetch(url, { method: "GET", keepalive: true, mode: "no-cors" }).catch(function () {});
+          } catch (e) {}
+        }
+        track("open");
+        var video = document.getElementById("greeting-video");
+        if (video) {
+          video.addEventListener("play", function () { track("play"); }, { once: true });
+          video.addEventListener("ended", function () { track("ended"); }, { once: true });
+        }
+        var cta = document.getElementById("booking-cta");
+        if (cta) {
+          cta.addEventListener("click", function () { track("booking_click"); });
+        }
+      })();
+    </script>
   </body>
 </html>
