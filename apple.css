@@ -203,7 +203,11 @@ footer a:hover{color:var(--blau)}
 
 /* Mobiler Sticky-CTA: erst nach dem Hero-Button, ohne Layout-Sprung */
 @media (max-width:760px){
+  html{scroll-padding-bottom:104px}
   body:has(.mobile-sticky){padding-bottom:104px}
+  .lead-form input,.lead-form button,.lead-form .consent,.form-card{
+    scroll-margin-bottom:112px;
+  }
   .mobile-sticky{
     visibility:hidden;
     opacity:0;
