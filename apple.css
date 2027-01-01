@@ -200,3 +200,18 @@ footer a:hover{color:var(--blau)}
   .contact-card{grid-template-columns:minmax(0,1fr);gap:28px;margin:0 14px 64px;padding:22px 22px 30px;border-radius:30px}
   .legal{padding-top:48px}
 }
+
+/* Mobiler Sticky-CTA: erst nach dem Hero-Button, ohne Layout-Sprung */
+@media (max-width:760px){
+  body:has(.mobile-sticky){padding-bottom:104px}
+  .mobile-sticky{
+    visibility:hidden;
+    opacity:0;
+    pointer-events:none;
+  }
+  .mobile-sticky.is-visible{
+    visibility:visible;
+    opacity:1;
+    pointer-events:auto;
+  }
+}
